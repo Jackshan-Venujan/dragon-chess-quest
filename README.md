@@ -28,10 +28,14 @@ Progress is saved automatically in your browser, on your device only. Clearing y
 
 ## Licence
 
+© 2026 G.S. Jackshan Venujan. All rights reserved.
+
 Free to play for personal, family and classroom use. **Commercial use, copying, re-hosting and clones are not allowed.** See [LICENSE](LICENSE) for the full terms.
 
 ## Credits
 
+- Created by **G.S. Jackshan Venujan**
 - Chess rules: [chess.js](https://github.com/jhlywa/chess.js) by Jeff Hlywa (BSD 2-Clause)
 - Chess piece drawings: Colin M.L. Burnett (BSD 3-Clause)
+- Voices: computer-made with Kokoro
 - Font: Fredoka, from Google Fonts (SIL Open Font License)
