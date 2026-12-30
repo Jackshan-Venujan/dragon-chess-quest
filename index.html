@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dragon chess quest</title>
+<meta name="claude:search" content="A chess adventure game for children who know the moves. The player explores fifteen illustrated lands with a baby dragon: protecting, free pieces, trades, forks, pins, skewers, checkmates, rook mates, promotion, endgames, en passant and stalemate, then a full game against a big dragon. Puzzles take one to three moves, with picture lessons, spoken friendly clues, stars, gems and dragon eggs that hatch. Similar to a kids' chess learning app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* One storybook palette in both themes; --c is the colour of the current land */
+:root{color-scheme:light;--ink:#1d1b3a;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;--c:#2ec4b6;--sq:#6fd3ca;background:var(--c);color:var(--ink);font:500 18px/1.4 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-weight:700;line-height:1.05}
+button{font:600 17px/1.2 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);border:0;cursor:pointer;min-height:44px;touch-action:manipulation;border-radius:16px;padding:10px 16px;background:#fff}
+button.main{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(16px,calc(50vw - 560px));background:var(--ink);color:#fff}
+h1{font-size:26px;flex:1 1 190px}
+#gems,#eggs{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:700}#gems svg{width:26px}#eggs svg{width:22px}
+header button{border-radius:22px;padding:0 14px;font-size:16px}header :focus-visible{outline-color:var(--gold)}#rate{background:var(--gold);position:relative}#rate i{position:absolute;right:6px;top:100%;font-style:normal;font-size:24px;font-weight:700;z-index:5;pointer-events:none;border-radius:12px;padding:2px 10px;background:#fff;animation:rt 2.600s ease-out forwards}#rate .up{color:#0b6b46}#rate .dn{color:#a3123a}@keyframes rt{0%{transform:translateY(-10px);opacity:0}15%,75%{transform:translateY(8px);opacity:1}100%{transform:translateY(20px);opacity:0}}
+#home{background:var(--gold);padding:0 0 28px}
+#hero{max-width:1120px;margin:auto;padding:22px 16px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:center}
+#hero h2{font-size:clamp(30px,5vw,46px);margin-bottom:8px}#hero p{font-size:20px;margin-bottom:14px;max-width:34em}#hero button{font-size:21px;padding:14px 26px}
+#heroPip{padding-top:26px}#heroPip svg{width:100%;display:block;overflow:visible;animation:bob 2.400s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+#lands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#lands button{padding:0 0 10px;border-radius:0;display:flex;flex-direction:column;position:relative;text-align:center;align-items:stretch}
+#lands svg{width:100%;display:block}#lands b{padding:8px 4px 0;font-size:clamp(14px,1.9vw,20px);line-height:1.1}
+#lands small{font-size:14px;font-weight:600}#lands i{display:block;height:8px;margin:6px 14px 0;border-radius:4px;background:#fff9;overflow:hidden}#lands i::after{content:"";display:block;height:100%;width:var(--p);background:var(--ink)}
+#lands button:hover svg{filter:none}#lands .here::before{content:"Play next";position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px;font-size:14px;white-space:nowrap;z-index:1}
+@media(max-width:860px){#lands{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){h1{font-size:20px;flex-basis:150px}header button{flex:1 1 60px;padding:0 6px;font-size:15px}#hero{grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 16px}#hero p{font-size:17px}}
+</style>
+<header><h1>Dragon chess quest</h1><div id="gems"></div><div id="eggs"></div><button id="rate" aria-label="My rating"></button><button id="mapB">Map</button><button id="voice"></button><button id="snd"></button></header>
+<section id="home"><div id="hero"><div id="heroPip"></div><div><h2 id="heroT"></h2><p id="heroP"></p><button id="goB" class="main"></button></div></div>
+<nav id="lands" aria-label="Lands"></nav></section>
+<style>
+#play{max-width:1120px;margin:auto;padding:0 16px 30px}
+#stage{display:grid;grid-template-columns:118px minmax(0,1fr) 118px;gap:16px;align-items:end;padding:24px 0 12px;position:relative}
+#pip svg,#foe svg{width:100%;display:block;overflow:visible}
+#pip.hop{animation:hop .4s 3}@keyframes hop{50%{transform:translateY(-16px)}}
+#foe.hit{animation:hit .25s 4}@keyframes hit{25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}
+#hearts{display:flex;justify-content:center;gap:4px;height:24px}#hearts svg{width:24px}
+#msg{background:#fff;border-radius:20px;padding:14px 18px;min-height:92px;font-size:20px;line-height:1.3;position:relative;display:flex;align-items:center;margin-bottom:10px}
+#msg::before{content:"";position:absolute;left:-13px;bottom:24px;border:10px solid transparent;border-left:0;border-right:14px solid #fff}
+#msg.foe::before{left:auto;right:-13px;border:10px solid transparent;border-right:0;border-left:14px solid #fff}
+#msg.ok{color:#0b6b46}#msg.bad{color:#a3123a}
+#ball{position:absolute;left:90px;bottom:60px;width:44px;pointer-events:none;opacity:0}#ball.go{animation:ball .7s ease-in}@keyframes ball{0%{opacity:1;transform:scale(.4)}90%{opacity:1}100%{opacity:0;transform:translateX(calc(min(100vw,1120px) - 250px)) scale(1.300)}}
+#cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+#wrap{position:relative;padding:10px;background:var(--ink);border-radius:20px}
+#bd{width:100%;display:block;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.pc{transition:transform .35s}.pc.drag{transition:none}
+.pc.shake>g{animation:sh .4s 3;transform-origin:22px 22px}@keyframes sh{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.pulse{animation:pu 1s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
+.l{fill:#fff4d8}.d{fill:var(--sq)}.sel{fill:var(--gold)}.last{fill:#ffe890}.co{font:600 8px Fredoka,sans-serif;fill:#1d1b3a}
+.fly{position:absolute;width:28px;pointer-events:none;animation:fly 1.100s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.3)}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.300) rotate(200deg);opacity:0}}
+#side{display:grid;gap:14px}#goal{font-size:30px}#from{font-size:16px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 110px}
+.row button[aria-pressed=true]{background:var(--gold)}#hint.nudge{animation:pu 1s 6;background:var(--gold)}
+#price{display:flex;justify-content:space-between;background:#fff;border-radius:16px;padding:8px 10px;gap:4px}
+#price span{display:grid;justify-items:center;font-weight:700}#price svg{width:38px}
+#path{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px}
+#path button{padding:0;border-radius:50%;aspect-ratio:1;font-size:16px;line-height:1}
+#path .done{background:var(--gold)}#path [aria-current]{box-shadow:0 0 0 4px var(--ink)}#path small{display:block;font-size:13px;letter-spacing:-1px}
+#boss{display:grid;gap:12px}#bar{height:36px;border-radius:18px;background:#fff;position:relative;overflow:hidden}
+#bar i{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:width .4s}#bar b{position:absolute;inset:0;display:grid;place-items:center}
+@media(max-width:640px){#stage{grid-template-columns:66px minmax(0,1fr) 58px;gap:12px;padding-top:20px}#msg{font-size:17px;padding:10px 13px;min-height:84px}#cols{grid-template-columns:minmax(0,1fr);gap:12px}#goal{font-size:25px}#ball{left:40px;width:30px;bottom:40px}#wrap{padding:6px;margin-inline:-6px}#hearts{height:18px;gap:1px}#hearts svg{width:18px}}
+footer{background:var(--ink);color:#fff;padding:18px max(16px,calc(50vw - 560px));display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;font-size:15px}
+footer button{background:none;color:#fff;text-decoration:underline;padding:0;font-size:15px}
+</style>
+<main id="play" hidden>
+<div id="stage"><div id="pip"></div><p id="msg" aria-live="polite"></p><div><div id="hearts"></div><div id="foe"></div></div>
+<svg id="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff7a1a"/><circle cx="23" cy="20" r="12" fill="#ffd23f"/><circle cx="26" cy="20" r="6" fill="#fff6c9"/></svg></div>
+<div id="cols"><div id="wrap"><svg id="bd" viewBox="0 0 360 360" tabindex="0" role="application" aria-label="Chess board. Arrow keys move, Enter picks."></svg></div>
+<div id="side"><h2 id="goal"></h2><p id="from"></p>
+<div id="quiz" class="row" hidden><button data-q="mate">Checkmate</button><button data-q="stale">Stalemate</button><button data-q="go">King can move</button></div>
+<div id="price"></div>
+<div id="boss" hidden><div id="bar"><i></i><b></b></div>
+<div class="row" id="lvl"><button data-v="0">Sleepy</button><button data-v="1">Awake</button><button data-v="2">Fierce</button></div>
+<div class="row"><button id="undo"></button><button id="claim" hidden>Claim a draw</button><button id="again">New game</button></div></div>
+<div class="row"><button id="hint">Give me a clue</button><button id="shield" aria-pressed="false">Shield view</button><button id="lesson">Watch the lesson</button><button id="next" class="main">Next</button></div>
+<div id="path" aria-label="Levels"></div></div></div>
+</main>
+<footer><span>Piece art: Colin M.L. Burnett. Rules: FIDE Laws of Chess, played with chess.js. Voices: computer-made with Kokoro.</span><button id="reset">Start over</button></footer>
+<style>
+dialog{border:0;border-radius:28px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);background:#fff;text-align:center;overflow:auto}
+dialog::backdrop{background:#1d1b3acc}dialog[open]{animation:pop .3s}@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.050)}}
+dialog h2{font-size:32px;margin-bottom:8px}dialog p{font-size:20px;line-height:1.35;margin-bottom:14px}
+#dPic svg{width:150px;overflow:visible;margin:26px auto 6px;display:block}#dPic svg.mb{width:min(100%,330px);margin:0 auto 14px;border-radius:14px}
+#dStars{display:flex;justify-content:center;gap:8px;margin-bottom:8px}#dStars svg{width:54px}#dStars .on{animation:star .5s backwards}@keyframes star{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.300)}}
+#dEggs{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:16px;font-weight:600;flex-wrap:wrap}#dEggs i{width:22px;height:28px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#e4e2ee}#dEggs i.on{background:var(--gold)}
+#dX .rt{font-size:21px;font-weight:600;margin-bottom:14px}#dX .rt b{font-size:28px}#dX .rt span{color:#0b6b46}#dX .rt span.dn{color:#a3123a}#dX .ch{width:100%;display:block;margin-bottom:12px}#dX .steps{display:grid;gap:8px;text-align:left;margin-bottom:16px;font-size:17px;line-height:1.3}#dX .steps div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center}#dX .steps b{text-align:center;border-radius:12px;padding:6px 2px;color:#fff;background:#0b6b46}#nest{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 8px;margin-bottom:16px}#nest svg{width:100%;display:block}#nest span{font-size:15px;font-weight:600}
+#pro{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#pro svg{width:100%}#pro button{padding:6px;background:#efeaff}
+</style>
+<dialog id="dlg"><div id="dPic"></div><div id="dStars"></div><h2 id="dT"></h2><p id="dP"></p><div id="dEggs"></div><div id="dX"></div><div class="row" id="dB"></div></dialog>
+<script src="chess-lib.js"></script><script src="data.js"></script><script src="voices.js"></script><script src="lands.js"></script>
+<script>{
+const $=i=>document.getElementById(i),F='abcdefgh',bd=$('bd'),Chess=CJ.Chess;
+const V={p:1,n:3,b:3,r:5,q:9,k:100},NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},CN={w:'White',b:'Black'};
+const RED='#d81e45',GRN='#0b7d52',BLU='#1b55c9',ORG='#ff7a1a';
+const GEM='<svg viewBox="0 0 24 24"><path d="M6 3h12l5 6-11 13L1 9z" fill="#ff5fa2"/><path d="M6 3l6 6 6-6zM1 9h11v13z" fill="#ff9cc6"/></svg>';
+const COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e09a00"/><circle cx="12" cy="11" r="10" fill="#ffd23f"/><circle cx="12" cy="11" r="5" fill="#e09a00"/></svg>';
+const HEART=c=>`<svg viewBox="0 0 24 24"><path d="M12 22C2 14 1 9 3 6c2-4 7-3 9 1 2-4 7-5 9-1 2 3 1 8-9 16z" fill="${c}"/></svg>`;
+const STAR=(on,i)=>`<svg viewBox="0 0 24 24" class="${on?'on':''}" style="animation-delay:${.2+i*.25}s"><path d="M12 1l3.300 7.200 7.700.9-5.700 5.300 1.500 7.700L12 18.300 5.200 22.100l1.500-7.700L1 9.100l7.700-.9z" fill="${on?'#ffd23f':'#e4e2ee'}" stroke="${on?'#e09a00':'#cfccdf'}" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const YAY=['Super!','Brilliant!','You did it!','Wow, great eyes!','Fantastic!','Smart move!','Chess hero!'],TRY=['Good try!','Almost!','Nice idea, but look:','Oops, that is okay!','Brave try!'];
+
+// ---- Dragons
+const eye=(x,m)=>m==='sad'?`<path d="M${x-6} 50q6-7 12 0" fill="none" stroke="#1d1b3a" stroke-width="4" stroke-linecap="round"/>`:m==='happy'?`<path d="M${x-7} 52q7-11 14 0" fill="none" stroke="#1d1b3a" stroke-width="4.500" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="49" rx="8" ry="10" fill="#fff"/><circle cx="${x+1}" cy="50" r="5" fill="#1d1b3a"/><circle cx="${x+3}" cy="47" r="1.800" fill="#fff"/>`;
+function dragon(c,s,w,m,g=0,mean,spots){return `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="133" rx="44" ry="6" fill="#1d1b3a" opacity=".22"/>
+<path d="M36 88Q2 80 6 48q14 4 20 14 4-10 14-14 6 20 8 40z" fill="${w}"/><path d="M104 88q34-8 30-40-14 4-20 14-4-10-14-14-6 20-8 40z" fill="${w}"/>
+<path d="M98 118q30 6 34-16l8 4q-4 28-40 22z" fill="${s}"/><path d="M36 100q0-30 34-30t34 30-14 32H50q-14-2-14-32z" fill="${c}"/><path d="M90 74q14 8 14 26 0 30-14 32h-10q14-20 10-58z" fill="${s}"/>
+<path d="M50 106q0-22 20-22t20 22-8 26H58q-8-4-8-26z" fill="#fff0c2"/><path d="M52 104h36M52 115h36" stroke="#f0cf86" stroke-width="3"/>
+<path d="M42 24L34 4l20 12zM98 24l8-20-20 12z" fill="#fff0c2"/><path d="M28 48q0-34 42-34t42 34q0 34-42 34T28 48z" fill="${c}"/><path d="M96 22q16 10 16 26 0 32-38 34 32-14 22-60z" fill="${s}"/>
+${spots?`<g fill="${w}"><circle cx="56" cy="24" r="5"/><circle cx="72" cy="20" r="4"/><circle cx="86" cy="27" r="5"/><circle cx="37" cy="62" r="4"/></g>`:''}
+<ellipse cx="70" cy="66" rx="25" ry="13" fill="#fff0c2"/><circle cx="61" cy="61" r="2.500" fill="#1d1b3a"/><circle cx="79" cy="61" r="2.500" fill="#1d1b3a"/>
+${m==='sad'?'<path d="M61 74q9-7 18 0" fill="none" stroke="#1d1b3a" stroke-width="3" stroke-linecap="round"/>':'<path d="M59 68q11 13 22 0z" fill="#b3123a"/>'}
+${eye(50,m)}${eye(90,m)}${mean?'<path d="M38 34l20 8M102 34l-20 8" stroke="#1d1b3a" stroke-width="5" stroke-linecap="round"/>':''}
+<ellipse cx="50" cy="131" rx="13" ry="6" fill="${s}"/><ellipse cx="90" cy="131" rx="13" ry="6" fill="${s}"/>
+${g>=10?'<path d="M42 78q28 14 56 0l2 9q-30 14-60 0z" fill="#d81e45"/><path d="M86 86l14 2 0 24-12 2z" fill="#a8112f"/>':''}
+${g>=40&&g<200?'<path d="M48 18L74-22 92 16z" fill="#1b55c9"/><circle cx="74" cy="-22" r="6" fill="#ffd23f"/><path d="M52 11l37-3" stroke="#ffd23f" stroke-width="5"/>':''}
+${g>=100?'<g fill="none" stroke="#1d1b3a" stroke-width="4"><circle cx="50" cy="49" r="14"/><circle cx="90" cy="49" r="14"/><path d="M64 47q6-5 12 0"/></g>':''}
+${g>=200?'<path d="M42 18l-4-30 17 14L70-18l15 20 17-14-4 30z" fill="#ffd23f"/><path d="M42 18h56v-8H41z" fill="#e09a00"/><circle cx="70" cy="2" r="5" fill="#ff5fa2"/>':''}</svg>`}
+const pip=m=>dragon('#7a5cff','#5b3fe0','#ffb03b',m,gems()),grum=m=>dragon('#e2503f','#b63427','#5a2036',m,0,1);
+const WEAR=[[10,'a red scarf'],[40,'a party hat'],[100,'round glasses'],[200,'a golden crown']];
+const HUE=[['#ff8fb8','#e0608f','#fff0c2'],['#4fc3f7','#2196cf','#ffd23f'],['#8bd450','#5fa72d','#ff9f45'],['#ffb03b','#dd8612','#d81e45'],['#b98bff','#8f5be0','#4fe0c8'],['#ff7a5c','#d65034','#ffe08a'],['#45d1b0','#219c80','#ff8fb8'],['#f2d14b','#cfa61c','#4f7bf7'],['#9aa8ff','#6b78e0','#ffb8d4'],['#e78cf0','#b85cc4','#9be36b']];
+const PAL=['Biscuit','Bubbles','Clover','Marmalade','Plum','Ember','Minty','Honey','Misty','Sparkle','Peaches','Splash','Pickle','Mango','Violet','Rusty','Jade','Sunny','Sky','Jelly','Ruby','Ocean','Sprout','Ginger','Berry','Blaze','Pebble','Banana','Cloud','Candy','Coco','River','Fern','Toffee','Grape','Comet','Moss','Star','Pearl','Magic'];
+const friend=(i,m='happy')=>{const[a,b,c]=HUE[i%10];return dragon(a,b,i%20>9?'#fff':c,m,0,0,i>9)};
+const egg=(i,s='')=>{const[a,b]=HUE[i%10];return `<svg viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="128" rx="38" ry="6" fill="#1d1b3a" opacity=".2"/><path d="M70 14c28 0 44 42 44 68s-18 46-44 46-44-20-44-46 16-68 44-68z" fill="${a}"/><path d="M88 22c16 14 26 40 26 60 0 26-18 46-44 46 34-18 38-66 18-106z" fill="${b}"/><g fill="#fff"><circle cx="52" cy="60" r="8"/><circle cx="78" cy="84" r="10"/><circle cx="52" cy="102" r="6"/><circle cx="78" cy="42" r="5"/></g>${s}</svg>`};
+
+// ---- State. d holds stars per puzzle id; older saves counted a gem as 2
+let st={v:2,d:{},l:-1,i:{},m:0,b:null,seen:{},hat:0,r:{},rt:600,rb:600,rh:[600],gr:600,gb:600,gh:[600]},z,ch,node,sel,over,busy,mist,clue,step,last,sv=false,me='w',cur='e4',drag,T=[],run=0,dOpen;
+const fix=s=>{if(!s||!s.d)return st;if(s.v!==2){for(const k in s.d)s.d[k]=s.d[k]>1?3:1;s={...s,v:2,l:-1,i:{},seen:{},hat:Math.floor(Object.keys(s.d).filter(k=>!k.startsWith('boss')).length/5)}}return{seen:{},hat:0,i:{},r:{},rt:600,rb:600,rh:[600],gr:600,gb:600,gh:[600],...s}};
+try{st=fix(JSON.parse(localStorage.getItem('dragon-quest')||'null'))}catch{}
+const save=()=>{try{localStorage.setItem('dragon-quest',JSON.stringify(st))}catch{}};
+const SET=Object.fromEntries(LAND.map(l=>[l.k,PUZ.filter(p=>p.k===l.k)]));
+const gems=()=>Object.values(st.d).reduce((a,b)=>a+b,0),solved=()=>Object.keys(st.d).filter(k=>!k.startsWith('boss')).length;
+const land=()=>LAND[st.l],list=()=>SET[land().k],lv=()=>st.i[st.l]||0,isB=()=>land()?.k==='boss';
+const wait=(f,t)=>T.push(setTimeout(f,t)),opp=()=>me==='w'?'b':'w';
+const xy=s=>{const x=F.indexOf(s[0]),y=8-s[1];return me==='b'?[(7-x)*45,(7-y)*45]:[x*45,y*45]};
+const art=(t,c)=>PIECE[c==='w'?t.toUpperCase():t].replace(/ id="[^"]*"/,'');
+const at=s=>ch.get(s)||null,all=(c,g=ch)=>g.board().flat().filter(p=>p&&(!c||p.color===c)),kingOf=c=>all(c).find(p=>p.type==='k').square;
+
+// ---- Rating: the Elo formula. Each puzzle counts once: the first try. Puzzle strengths are estimates from the skill, the number of moves and the pieces on the board
+const BASE={save:620,free:500,coin:680,fork:740,pin:840,skewer:760,mate1:600,mate2:700,rook:600,promo:620,end:900,ep:600,stale:500};
+const strength=q=>{const n=q.fen.split(' ')[0].replace(/[^a-z]/gi,'').length,d=q.q?1:deep(q.t);return Math.round((BASE[q.k]+(d-1)*220+(q.thr?120:0)+(q.ur?120:0)+(q.q?0:q.k==='stale'?120:0)+Math.max(-60,Math.min(140,(n-12)*8)))/10)*10};
+const TITLE=[[0,'Hatchling'],[600,'Little dragon'],[700,'Brave dragon'],[800,'Clever dragon'],[950,'Mighty dragon'],[1100,'Master dragon'],[1300,'Dragon king']],title=n=>TITLE.filter(([a])=>n>=a).at(-1)[1];
+let rNow=null;
+function rate(res){if(st.d[z.id]||z.id in st.r)return;const n=Object.keys(st.r).length,K=n<30?32:20,E=1/(1+10**((strength(z)-st.rt)/400)),was=st.rt,d=res===0?-Math.max(1,Math.round(K*E)):Math.max(1,Math.round(K*(1-E)*res));
+ st.rt=Math.max(400,was+d);const t0=title(st.rb);st.rb=Math.max(st.rb,st.rt);st.r[z.id]=st.rt-was;st.rh=[...st.rh,st.rt].slice(-60);rNow={was,d:st.rt-was,up:title(st.rb)!==t0?title(st.rb):'',first:!n};head();const i=document.createElement('i');i.className=d>0?'up':'dn';i.textContent=(st.rt-was>0?'+':'')+(st.rt-was);$('rate').append(i);setTimeout(()=>i.remove(),2600);save()}
+const miss=()=>{mist++;run=0;rate(0)};
+function chart(h){const lo=Math.min(...h)-20,hi=Math.max(...h)+20,x=i=>h.length<2?160:14+i/(h.length-1)*292,y=v=>92-(v-lo)/(hi-lo)*78,e=h.length-1,P=h.map((v,i)=>x(i)+' '+y(v)).join('L');
+ return `<svg class="ch" viewBox="0 0 320 104" role="img" aria-label="Rating over the last ${h.length} results"><rect width="320" height="104" rx="14" fill="#efeaff"/>${e?`<path d="M${P}L${x(e)} 104L${x(0)} 104Z" fill="#cdbfff"/><path d="M${P}" fill="none" stroke="#5b3fe0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:'<text x="160" y="44" text-anchor="middle" font-size="15" fill="#1d1b3a">Play to draw your line!</text>'}<circle cx="${x(e)}" cy="${e?y(h[e]):74}" r="7" fill="#ffd23f" stroke="#1d1b3a" stroke-width="3"/></svg>`}
+function ratingPop(){const nx=TITLE.find(([a])=>a>st.rb);
+ pop({pic:pip('happy'),t:`I am a ${title(st.rb)}!`,p:nx?`Reach puzzle rating ${nx[0]} to become a ${nx[1]}.`:'You reached the top title!',voice:'This is my rating. It shows how strong you are at chess. It goes up when you win, and down a little when you make a mistake. That is normal, even for champions!',
+ x:`<div class="rt">Puzzle rating <b>${st.rt}</b> (best ${st.rb})</div>${chart(st.rh)}<div class="rt">Game rating <b>${st.gr}</b> (best ${st.gb})</div>${chart(st.gh)}<div class="steps"><div><b>Up</b>Solve a new puzzle on your first try, or beat Grumble. Hard ones give more points.</div><div><b style="background:#1b55c9">Half</b>You used a clue or an undo card. You still get half the points.</div><div><b style="background:#a3123a">Down</b>A mistake on a new puzzle, or a lost game. That is normal, even for champions!</div><div><b style="background:#5b3fe0">Safe</b>Finish a puzzle after a mistake, or play old ones again. Nothing changes.</div></div>`,b:[['Keep playing']]})}
+const FOE=[500,750,950];
+// A finished battle counts once. With an undo card a win gives half the points
+function rateGame(res){const b=st.b;b.rated=1;const n=st.gh.length-1,K=n<10?32:20,E=1/(1+10**((FOE[b.v]-st.gr)/400)),was=st.gr,half=b.u<3?.5:1;let d=Math.round(K*(res-E));if(res===1)d=Math.max(1,Math.round(d*half));if(res===0)d=Math.min(-1,d);st.gr=Math.max(400,was+d);st.gb=Math.max(st.gb,st.gr);st.gh=[...st.gh,st.gr].slice(-60);d=st.gr-was;head();save();return`<div class="rt">Game rating ${was} to <b>${st.gr}</b> <span class="${d<0?'dn':''}">${d>0?'+':''}${d}</span></div>`}
+const rateLine=()=>{const n=rNow;return n?`<div class="rt">Rating ${n.was} to <b>${st.rt}</b> <span class="${n.d<0?'dn':''}">${n.d>0?'+':''}${n.d}</span></div>`:`<div class="rt">Rating <b>${st.rt}</b></div>`};
+
+// ---- Sound and voice, started only by taps
+let ac;const tune=a=>{if(st.m)return;try{ac=ac||new AudioContext();a.forEach(([f,t,d=.12,w='triangle',to])=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)})}catch{}};
+const S={move:()=>tune([[320,0,.07]]),win:()=>tune([[523,0],[659,.1],[784,.2],[1047,.3,.35]]),bad:()=>tune([[300,0,.16,'sine',210],[230,.17,.25,'sine',160]]),step:()=>tune([[659,0],[880,.1,.2]]),fire:()=>tune([[160,0,.6,'sawtooth',900]]),clue:()=>tune([[880,0,.1,'sine'],[1175,.1,.2,'sine']]),hatch:()=>tune([[200,0,.05,'square'],[240,.25,.05,'square'],[523,.6],[659,.72],[784,.84],[1047,.96],[1319,1.08,.5]]),star:i=>tune([[660+i*200,.2+i*.25,.25]])};
+// Pip and Grumble speak recorded lines: voices.js gives each sentence as [pack, first byte, length]; each voice-N.mp3 pack holds many short clips
+const canTalk=typeof VOICE==='object';
+const cut=t=>t.replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/);
+const pack={},clip={};let vNow=0,vSrc=null,warm=0;
+const getPack=n=>pack[n]=pack[n]||fetch('voice-'+n+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(()=>{delete pack[n];return null});
+const getClip=([n,a,l])=>{const k=n+'-'+a;return clip[k]=clip[k]||getPack(n).then(b=>b&&ac.decodeAudioData(b.slice(a,a+l))).then(b=>{if(!b)delete clip[k];return b}).catch(()=>{delete clip[k];return null})};
+// after the first words, fetch the other packs quietly so later lines start at once
+const warmUp=async()=>{if(warm++)return;for(let i=0;i<VOICE_PACKS;i++)await getPack(i)};
+const hush=()=>{vNow++;try{vSrc&&vSrc.stop()}catch{}vSrc=null};
+async function talk(t,who='p'){window.VLOG?.push([who,...cut(t)]);hush();if(st.q||!canTalk)return;const my=vNow;try{ac=ac||new AudioContext();if(ac.state==='suspended'){await Promise.race([ac.resume(),new Promise(q=>setTimeout(q,300))]);if(ac.state!=='running')return}
+ const L=cut(t).map(x=>VOICE[who+x]).filter(x=>x!==undefined).map(getClip);for(const c of L){const b=await c;if(my!==vNow)return;if(!b)continue;await new Promise(q=>{const o=ac.createBufferSource(),g=ac.createGain();g.gain.value=.95;o.buffer=b;o.connect(g).connect(ac.destination);o.onended=q;vSrc=o;o.start(ac.currentTime+.04)});if(my!==vNow)return}warmUp()}catch{}}
+
+// ---- Drawing on a board: works for the big board and the small lesson board
+const ring=(s,c,p='',o=xy)=>{const[x,y]=o(s);return `<rect class="${p}" x="${x+2.5}" y="${y+2.5}" width="40" height="40" rx="10" fill="none" stroke="${c}" stroke-width="5"/>`};
+const flame=(s,o=xy)=>{const[x,y]=o(s);return `<g transform="translate(${x+8} ${y+5})"><path d="M15 0q3 9 9 14 6 6 4 13-3 9-13 9T2 27q-2-8 5-14 1 5 4 5Q9 8 15 0z" fill="#ff7a1a"/><path d="M15 17q7 6 6 12-1 5-6 5t-6-5q0-6 6-12z" fill="#ffd23f"/></g>`};
+const zzz=(s,o=xy)=>{const[x,y]=o(s),r=x>250?-46:22;return `<g fill="${BLU}" font-family="Fredoka,sans-serif" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke"><text x="${x+r+8}" y="${Math.max(y+14,40)}" font-size="18">z</text><text x="${x+r+20}" y="${Math.max(y+2,28)}" font-size="24">Z</text></g>`};
+const quest=(s,o=xy)=>{const[x,y]=o(s);return `<g class="pulse"><circle cx="${x+22.5}" cy="${y+22.5}" r="17" fill="#ffd23f" stroke="#1d1b3a" stroke-width="3"/><text x="${x+22.5}" y="${y+31}" text-anchor="middle" font-size="24" font-weight="700" font-family="Fredoka,sans-serif" fill="#1d1b3a">?</text></g>`};
+const badge=(s,ok)=>{const[x,y]=xy(s);return `<g transform="translate(${x+29} ${y+1})"><path d="M7.500 0l7 2.200q.5 10-7 13.800Q0 12 .5 2.200z" fill="${ok?BLU:RED}" stroke="#fff" stroke-width="1.500"/>${ok?'<path d="M4 8l3 3 4.500-6" fill="none" stroke="#fff" stroke-width="2"/>':'<path d="M7.500 3.500v5.500M7.500 11.500v.5" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>'}</g>`};
+function arrow(a,b,c,o=xy){const[x1,y1]=o(a),[x2,y2]=o(b),dx=x2-x1,dy=y2-y1,n=Math.hypot(dx,dy),u=dx/n,v=dy/n,ex=x2+22.5-u*9,ey=y2+22.5-v*9,bx=ex-u*13,by=ey-v*13;
+ return `<g opacity=".88"><path d="M${x1+22.5+u*12} ${y1+22.5+v*12}L${bx} ${by}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M${ex} ${ey}L${bx-v*9} ${by+u*9}L${bx+v*9} ${by-u*9}Z" fill="${c}"/></g>`}
+const grid=(cs,id)=>[...Array(64)].map((_,i)=>{const x=i%8,y=i>>3;return `<rect ${id?`id="s${cs(x,y)}"`:''} x="${x*45}" y="${y*45}" width="45" height="45" class="${(x+y)%2?'d':'l'}"/>`}).join('');
+function board(){const b=me==='b',fx=x=>F[b?7-x:x],ry=y=>b?y+1:8-y;
+ bd.innerHTML='<g>'+grid((x,y)=>fx(x)+ry(y),1)+'</g>'+[...F].map((_,i)=>`<text class="co" x="${i*45+38}" y="357">${fx(i)}</text><text class="co" x="2" y="${i*45+9}">${ry(i)}</text>`).join('')+'<g id="fl" pointer-events="none"></g><g id="mk" pointer-events="none"></g><g id="ps"></g><g id="sh" pointer-events="none"></g><g id="ar" pointer-events="none"></g>'}
+const draw=h=>$('ar').innerHTML=h,fire=h=>$('fl').innerHTML=h;
+// A piece is in danger when the other side can win something by taking it
+function danger(s,c){const p=at(s),A=ch.attackers(s,c==='w'?'b':'w');if(!A.length||p.type==='k')return 0;const D=ch.attackers(s,c),lo=Math.min(...A.map(a=>V[at(a).type]));if(!D.length)return V[p.type];return lo<V[p.type]?V[p.type]-lo:0}
+function shields(){$('sh').innerHTML=!sv?'':all(me).filter(p=>p.type!=='k').map(p=>danger(p.square,me)?badge(p.square,0):ch.attackers(p.square,me).length?badge(p.square,1):'').join('')}
+function place(){$('ps').innerHTML=all().map(p=>{const[x,y]=xy(p.square);return `<g class="pc" id="p${p.square}" style="transform:translate(${x}px,${y}px)">${art(p.type,p.color)}</g>`}).join('');
+ document.querySelectorAll('.last').forEach(e=>e.classList.remove('last'));if(last)last.forEach(s=>$('s'+s).classList.add('last'));shields()}
+const slide=(a,b,pr)=>{const g=$('p'+a);if(!g)return;if(pr)g.innerHTML=art(pr,b[1]==='8'?'w':'b');const c=$('p'+b);if(c)c.style.opacity=0;const[x,y]=xy(b);g.parentNode.append(g);g.style.transform=`translate(${x}px,${y}px)`;$('sh').innerHTML=''};
+const shake=s=>$('p'+s)?.classList.add('shake');
+function burst(s,pic,n=10){const[x,y]=xy(s);for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.innerHTML=pic;e.style.left=(x+22)/3.6+'%';e.style.top=(y+22)/3.6+'%';const a=i/n*6.28;e.style.setProperty('--x',Math.cos(a)*120+'px');e.style.setProperty('--y',Math.sin(a)*120-30+'px');$('wrap').append(e);setTimeout(()=>e.remove(),1100)}}
+const say=(t,c='',quiet)=>{const f=isB();$('msg').textContent=t;$('msg').className=c+(f?' foe':'');$('pip').innerHTML=pip(c==='ok'?'happy':c==='bad'?'sad':'');$('pip').className=c==='ok'?'hop':'';$('foe').innerHTML=grum(c==='ok'?'sad':c==='bad'?'happy':'');if(!quiet)talk(t,f?'g':'p')};
+const mv=(u,g=ch)=>{try{return g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'})}catch{return null}};
+function pick(s){sel=s;document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));$('mk').innerHTML='';if(!s)return;$('s'+s).classList.add('sel');
+ $('mk').innerHTML=[...new Set(ch.moves({square:s,verbose:true}).map(m=>m.to))].map(t=>{const[x,y]=xy(t),p=at(t);return `<circle cx="${x+22.5}" cy="${y+22.5}" r="${p?20:7}" fill="${p?'none':'#1d1b3a'}" stroke="#1d1b3a" stroke-width="${p?3:0}" opacity=".55"/>`}).join('')}
+
+// ---- Popups
+function pop({pic='',stars=0,t,p='',eggs='',x='',b,voice=t+(/[.!?:]$/.test(t)?' ':'. ')+p}){$('dPic').innerHTML=pic;$('dStars').innerHTML=stars?[0,1,2].map(i=>STAR(i<stars,i)).join(''):'';$('dStars').hidden=!stars;$('dT').textContent=t;$('dP').textContent=p;$('dP').hidden=!p;$('dEggs').innerHTML=eggs;$('dX').innerHTML=x;
+ $('dB').innerHTML='';b.forEach(([n,f],i)=>{const e=document.createElement('button');e.textContent=n;if(!i)e.className='main';else e.style.background='#efeaff';e.onclick=()=>{$('dlg').close();f&&f()};$('dB').append(e)});if(!$('dlg').open)$('dlg').showModal();if(voice)talk(voice)}
+$('dlg').addEventListener('close',()=>{hush();const f=dOpen;dOpen=null;f&&f()});
+// Lessons: little animated boards
+const oW=s=>[F.indexOf(s[0])*45,(8-s[1])*45];
+const marks=f=>(f.fire||[]).map(s=>flame(s,oW)).join('')+(f.ring||[]).map(([s,c])=>ring(s,{r:RED,g:GRN,b:BLU}[c],'',oW)).join('')+(f.arr||[]).map(([a,b,c])=>arrow(a,b,{r:RED,g:GRN,b:BLU}[c],oW)).join('')+(f.z?zzz(f.z,oW):'');
+let LT;function lesson(i=0){clearTimeout(LT);const L=LAND[st.l].les;if(!L)return;const f=L[i],ps=[];f.fen.split('/').forEach((r,y)=>{let x=0;for(const c of r)if(+c)x+=+c;else ps.push([F[x++]+(8-y),c])});
+ const pc=ps.map(([s,c])=>{const[x,y]=oW(s);return `<g class="pc" data-s="${s}" style="transform:translate(${x}px,${y}px)">${PIECE[c].replace(/ id="[^"]*"/,'')}</g>`}).join('');
+ pop({pic:`<svg class="mb" viewBox="0 0 360 360" role="img" aria-label="Lesson board">${grid()}<g class="mf"></g>${pc}<g class="ma">${f.mv?(f.pre?marks(f.pre):''):marks(f)}</g></svg>`,t:i?'':LAND[st.l].say,p:f.t,voice:f.t,b:i<L.length-1?[['Next picture',()=>lesson(i+1)],...(i?[['Back',()=>lesson(i-1)]]:[['Skip']])]:[["Let's play!"],['Watch again',()=>lesson(0)]]});$('dT').hidden=!!i;
+ if(f.mv)LT=setTimeout(()=>{const v=$('dPic').querySelector('.mb');if(!v)return;const q=s=>v.querySelector(`[data-s="${s}"]`),a=f.mv.slice(0,2),b=f.mv.slice(2,4),g=q(a),[x,y]=oW(b);if(!g)return;const gone=q(f.gone||b);if(gone)gone.style.opacity=0;g.style.transform=`translate(${x}px,${y}px)`;if(f.mv2){const[p,o]=oW(f.mv2.slice(2,4));q(f.mv2.slice(0,2)).style.transform=`translate(${p}px,${o}px)`}S.move();setTimeout(()=>{if(f.mv[4]){g.innerHTML=PIECE[f.mv[4].toUpperCase()].replace(/ id="[^"]*"/,'')}v.querySelector('.ma').innerHTML=marks(f)},450)},1300)}
+const showLesson=()=>{$('dT').hidden=false;lesson(0)};
+
+// ---- Map
+const nextLand=()=>{const i=LAND.findIndex(l=>SET[l.k].length&&SET[l.k].some(z=>!st.d[z.id])&&!(SET[l.k].filter(z=>st.d[z.id]).length>=8&&LAND.some(m=>SET[m.k].length&&SET[m.k].filter(z=>st.d[z.id]).length<8)));return i<0?LAND.findIndex(l=>l.k==='boss'):i};
+function map(){hush();T.forEach(clearTimeout);T=[];st.l=-1;$('home').hidden=false;$('play').hidden=true;$('mapB').hidden=true;document.body.style.setProperty('--c','#ffd23f');const n=nextLand(),g=gems(),w=WEAR.find(([a])=>g<a);
+ $('heroPip').innerHTML=pip('happy');$('heroT').textContent=g?'Welcome back, hero!':'Hi! I am Pip.';
+ $('heroP').textContent=g?(w?`${w[0]-g} more gem${w[0]-g>1?'s':''} and I can wear ${w[1]}! Shall we go on?`:'You found all my clothes! Shall we find more dragon friends?'):'Help me chase away Grumble the big dragon. Solve puzzles, win gems, and hatch dragon eggs!';
+ $('goB').textContent=`Play ${LAND[n].n}`;$('goB').dataset.l=n;
+ $('lands').innerHTML=LAND.map((a,i)=>{const s=SET[a.k],N=s.length||(a.k==='boss'?3:PAL.length),d=a.k==='boss'?[0,1,2].filter(j=>st.d['boss'+j]>2).length:a.k==='nest'?st.hat:s.filter(q=>st.d[q.id]).length;
+  return `<button data-l="${i}" class="${i===n?'here':''}" style="background:${a.c};--p:${d/N*100}%"><svg viewBox="0 0 200 170" aria-hidden="true">${a.art}${a.k==='boss'?`<g transform="translate(34 26)">${grum('').replace('<svg','<svg width="132" height="132"')}</g>`:''}</svg><b>${a.n}</b><small>${a.sub}</small><i></i></button>`}).join('');head();save();scrollTo(0,0)}
+function head(){const s=solved()%5;$('gems').innerHTML=GEM+gems();$('eggs').innerHTML=egg(st.hat)+s+'/5';$('eggs').title='Solve 5 puzzles to hatch an egg';$('snd').textContent=st.m?'Sound off':'Sound on';$('voice').textContent=st.q?'Voice off':'Voice on';$('voice').hidden=!canTalk;$('rate').textContent=isB()?'Game '+st.gr:'Rating '+st.rt}
+function nest(){pop({t:'Dragon nest',p:st.hat?`You hatched ${st.hat} dragon friend${st.hat>1?'s':''}! Every 5 puzzles hatch one more.`:'Solve 5 puzzles and the first egg will hatch!',x:'<div id="nest">'+PAL.map((n,i)=>`<div>${i<st.hat?friend(i):egg(i)}<span>${i<st.hat?n:'?'}</span></div>`).join('')+'</div>',voice:'Look at all my dragon friends!',b:[['Back to the map']]})}
+function enter(i){if(LAND[i].k==='nest')return nest();st.l=i;if(!isB()){const n=list().findIndex(q=>!st.d[q.id]);if(n>=0)st.i[i]=n}load();scrollTo(0,0);if(LAND[i].les&&!st.seen[LAND[i].k]){st.seen[LAND[i].k]=1;save();showLesson()}}
+
+// ---- Load a puzzle
+const deep=n=>Math.max(...Object.values(n.a).map(v=>v?1+deep(v[1]):1),1);
+let need=1,left=1;
+function hearts(){$('hearts').innerHTML=isB()?'':[...Array(need)].map((_,i)=>HEART(i<left?'#ff3d6e':'#ffffff88')).join('');$('hearts').setAttribute('aria-label',left+' moves to go')}
+function chrome(){const l=land();document.body.style.setProperty('--c',l.c);document.body.style.setProperty('--sq',l.sq);$('home').hidden=true;$('play').hidden=$('mapB').hidden=false;head();
+ $('path').innerHTML=list().map((q,i)=>`<button data-i="${i}" class="${st.d[q.id]?'done':''}" ${i===lv()?'aria-current="true"':''} aria-label="Level ${i+1}${st.d[q.id]?', '+st.d[q.id]+' stars':''}">${st.d[q.id]?`<span>${i+1}<small>${'★'.repeat(st.d[q.id])}</small></span>`:i+1}</button>`).join('');
+ $('price').hidden=!(l.k==='coin'||l.k==='free'||isB());$('boss').hidden=!isB();$('hint').hidden=$('next').hidden=$('path').hidden=isB();$('lesson').textContent=isB()?'Chess rules':'Watch the lesson';
+ $('price').innerHTML=['p','n','b','r','q'].map(t=>`<span><svg viewBox="0 0 45 45" aria-hidden="true">${art(t,'w')}</svg>${V[t]}</span>`).join('')}
+const goalOf=q=>q.ur?'Choose the right piece!':q.q?'What happened here?':q.x&&q.k==='save'?'Who is in danger?':q.thr?'Stop the threat!':q.n&&q.k!=='promo'?`Checkmate in ${q.n} move${q.n>1?'s':''}!`:land().goal;
+const startOf=q=>{const m=CN[me],o=CN[opp()];return q.q?`${m} to move. Is it checkmate, stalemate, or can the king still move?`:q.x&&q.k==='save'?`One of your ${m.toLowerCase()} pieces is in trouble. Tap it!`:q.thr?`${o} has a nasty plan. Can you see it? Make a move that stops it.`:q.id==='h39-1'?'A black queen is looking at one of your corners. Save your rook!':q.ur==='n'?'Your pawn can become a queen, rook, bishop or knight. Which one is best here?':q.ur?'Careful! Which new piece wins? Think about the sleeping king.':land().start.replace('{me}',m).replace('{op}',o)};
+function load(){T.forEach(clearTimeout);T=[];over=busy=false;mist=clue=step=0;rNow=null;drag=last=null;$('hint').classList.remove('nudge');
+ if(isB()){me='w';board();chrome();hearts();loadBoss();return}
+ sv=false;$('shield').setAttribute('aria-pressed',false);
+ z=list()[lv()];node=z.t;me=z.fen.split(' ')[1];board();ch=new Chess();const real=()=>ch.load(z.fen,{skipValidation:true});need=left=z.q?1:deep(node)+(z.x&&z.k==='save'?1:0);
+ $('goal').textContent=goalOf(z);$('from').textContent=`You are ${CN[me]}. ${z.g?`This is from real game ${z.g}.`:z.g2?`This grew out of real game ${z.g2}.`:z.lab?'Training position.':'Practice position.'} Puzzle strength: ${strength(z)}.`;
+ $('quiz').hidden=!z.q;chrome();hearts();
+ if(z.pre){ch.load(z.pre[0],{skipValidation:true});place();busy=true;const[a,b]=[z.pre[1].slice(0,2),z.pre[1].slice(2,4)],n=NM[at(a).type];say(`Watch! ${CN[opp()]} moves the ${n}.`,'',1);wait(()=>{slide(a,b);S.move();wait(()=>{real();last=[a,b];place();pick(null);busy=false;say(startOf(z))},450)},900)}
+ else{real();place();pick(null);say(startOf(z))}save()}
+
+// ---- Right answers
+const starsNow=()=>{const n=mist+clue;return n?n<3?2:1:3};
+function hitFoe(){$('ball').classList.remove('go');void $('ball').getBoundingClientRect();$('ball').classList.add('go');S.fire();setTimeout(()=>{$('foe').className='hit';setTimeout(()=>$('foe').className='',1000)},650)}
+function win(why,s,pic){over=true;busy=false;left=0;hearts();pick(null);$('hint').classList.remove('nudge');rate(clue?.5:1);const n=starsNow(),g0=gems(),s0=solved();st.d[z.id]=Math.max(st.d[z.id]||0,n);run=n===3?run+1:0;const g1=gems(),fresh=solved()>s0;chrome();burst(s,pic||GEM);hitFoe();say(why,'ok',1);S.win();
+ const hatch=fresh&&solved()%5===0&&st.hat<PAL.length;if(hatch)st.hat++;save();const w=WEAR.find(([a])=>g0<a&&g1>=a),k=solved()%5||(hatch?5:0),end=lv()+1>=list().length;
+ wait(()=>{[0,1,2].slice(0,n).forEach(S.star);pop({pic:pip('happy'),stars:n,t:rNow?.up?`You are a ${rNow.up}!`:run>2?`${run} in a row!`:rnd(YAY),p:why+(w?` Look, I can wear ${w[1]}!`:'')+(rNow?.first?' And your rating moved! It shows how strong you are at chess.':''),x:rateLine(),eggs:`<span>Egg:</span>${[0,1,2,3,4].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}`,b:hatch?[['Open the egg!',hatchPop]]:[[end?'Back to the map':'Next puzzle',end?map:next],['Look at the board']]})},1500)}
+function hatchPop(){const i=st.hat-1;pop({pic:egg(i,'<path d="M30 74l14 10 12-14 14 14 14-14 12 14 14-10" fill="none" stroke="#1d1b3a" stroke-width="4" stroke-linejoin="round"/>'),t:'Crack, crack...',b:[['Wake up, little one!']]});S.hatch();const id=setTimeout(()=>{dOpen=null;pop({pic:friend(i),t:`Hello, ${PAL[i]}!`,p:`${PAL[i]} is your new dragon friend. Look in the Dragon nest!`,b:[['Next puzzle',next],['See the nest',()=>{map();nest()}]]});S.win()},1500);dOpen=()=>{clearTimeout(id);wait(()=>pop({pic:friend(i),t:`Hello, ${PAL[i]}!`,p:`${PAL[i]} is your new dragon friend!`,b:[['Next puzzle',next]]}),50)}}
+function why(m,r,first){const k=z.k,n=NM[r.piece],b=r.to,o=CN[opp()];
+ if(ch.isCheckmate())return z.ur==='n'?'A knight, and it is checkmate! A queen could not do that.':k==='stale'?'Checkmate! The king is attacked and cannot escape. You did not let him fall asleep!':`Checkmate! The king cannot run, nobody can block, and nobody can take your ${n}.`;
+ if(z.say&&first in z.t.a&&z.main===first)return z.say;
+ if(k==='save'){if(!z.x)return'You saw the danger and stopped it. Great defending!';const x=z.x;if(r.from===x)return`Your ${n} ran to a safe square.`;if(r.captured&&step.att.includes(b))return'You captured the attacker!';if(ch.attackers(x,me).includes(b))return`Now the ${NM[at(x).type]} has a guard. If ${o} takes it, you take back.`;if(!step.att.some(a=>ch.attackers(x,opp()).includes(a)))return'You blocked the attacker. He cannot get through!';return'Saved! Your piece is safe now.'}
+ if(k==='free')return`A free ${NM[r.captured]||'piece'}! Nobody was guarding it.`+(r.captured?` That is ${V[r.captured]} coins.`:'');
+ if(k==='fork'){const f=all(opp()).filter(p=>ch.attackers(p.square,me).includes(b)&&(p.type==='k'||V[p.type]>V[r.piece]||!ch.attackers(p.square,opp()).length)).map(p=>p.square);if(f.length>1){draw(ring(b,GRN)+f.map(t=>arrow(b,t,GRN)).join(''));const t=f.map(q=>NM[at(q).type]);return`Fork! Your ${n} attacks ${t.length===2&&t[0]===t[1]?`both ${t[0]}s`:'the '+t.join(' and the ')} together.`}return'You won something with a fork. Two targets, one move!'}
+ if(k==='pin')return need>1&&r.captured?'First you pinned it, then you took it. It could not run away!':z.pk==='hit'?'That piece was pinned and could not run, so you attacked it again!':'Pinned! That piece cannot move, because its king is behind it.';
+ if(k==='skewer')return'Skewer! The big piece had to move away, and you took the piece hiding behind it.';
+ if(k==='promo')return r.promotion?z.ur==='n'?'A knight! It gives check right away. A queen could not do that.':z.ur?'Smart! A queen would make the king fall asleep. A rook wins!':`Your little pawn became a ${NM[r.promotion]}!`:'Now nobody can stop your pawn from becoming a queen!';
+ if(k==='ep')return'En passant! You took the pawn as if it had moved only one step.';
+ if(k==='end')return'That was the winning path. You play endgames like a champion!';
+ if(r.captured){const g=V[r.captured],c=V[r.piece],pay=ch.moves({verbose:true}).some(x=>x.to===b);return need>1?'You planned two steps and won coins!':!pay?`You get ${g} coins and pay nothing!`:g>c?`You get ${g} coins and pay ${c}. Profit: ${g-c}!`:'You count more helpers there, so you come out ahead!'}
+ return'You won something. Well planned!'}
+
+// ---- Play a move
+let first;
+function play(a,b,pr){const pc=at(a);if(!pc)return;const ok=ch.moves({square:a,verbose:true}).filter(m=>m.to===b);pick(null);draw('');fire('');
+ if(!ok.length){place();return say(ch.isCheck()?'Your king is in check. Help him first!':`A ${NM[pc.type]} cannot go there. The dots show where it can go.`,'bad')}
+ if(ok[0].promotion&&!pr){place();return promo(a,b)}
+ const u=a+b+(pr||''),r=mv(u);slide(a,b,pr);S.move();if(r.isEnPassant&&r.isEnPassant()){const q=$('p'+b[0]+a[1]);if(q)q.style.opacity=0}
+ if(node===z.t)first=u;last=[a,b];
+ if(u in node.a||ch.isCheckmate()){const v=node.a[u];
+  if(!v||ch.isCheckmate()){busy=true;return wait(()=>{place();const t=why(u,r,first);if(ch.isCheckmate()){fire(net().map(s=>flame(s)).join(''));draw(ring(kingOf(opp()),RED))}else if(z.k==='pin'){if(!r.captured){const x=z.x&&at(z.x)?z.x:b;draw(arrow(b,x,GRN)+ring(x,RED))}}else if(z.k==='save'){const s=z.x?(a===z.x?b:z.x):b;$('sh').innerHTML=badge(s,1);draw(ring(s,GRN))}else if(z.k!=='fork')draw(ring(b,GRN));win(t,b,z.k==='coin'||z.k==='free'?COIN:GEM)},380)}
+  busy=true;left--;hearts();hitFoe();say(rnd(['Yes! Now watch the answer.','Great move! What will he do?','Good! Keep going.']),'ok');
+  return wait(()=>{const w=v[0];slide(w.slice(0,2),w.slice(2,4),w[4]);S.move();mv(w);last=[w.slice(0,2),w.slice(2,4)];wait(()=>{place();node=v[1];busy=false;clue=clue>0?1:0;say(left===1?'Now find the last move!':'Your turn again. What is next?')},420)},1300)}
+ wrong(u,r)}
+function back(t){wait(()=>{ch.undo();last=null;place();draw(z.k==='save'&&z.x&&step?ring(z.x,RED)+step.att.map(a=>arrow(a,z.x,RED)).join(''):'');fire('');busy=false;if(mist===2||mist===4)coach()},t)}
+function oops(t,ms=2900){miss();S.bad();say(t,'bad');if(mist>1)$('hint').classList.add('nudge');back(ms)}
+function net(){const c=opp(),k=kingOf(c),x=F.indexOf(k[0]),y=+k[1],o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const f=F[x+i],s=f+(y+j);if((i||j)&&f&&y+j>0&&y+j<9&&at(s)?.color!==c&&ch.attackers(s,me).length)o.push(s)}return o}
+function wrong(u,r){busy=true;const b=r.to,n=NM[r.piece],t=rnd(TRY);
+ if(ch.isStalemate()){draw(zzz(kingOf(opp()))+ring(kingOf(opp()),BLU));return wait(()=>oops(`${t} The king fell asleep! He is not in check, but he cannot move. That is stalemate, a draw.`,3600),380)}
+ if(node.s?.includes(u)){wait(()=>{say('That wins too! But there is a faster checkmate. Can you find it?','ok');back(2600)},380);return}
+ if(r.promotion&&!(node.w?.[u]?.endsWith('#'))){draw(ring(b,ORG));return wait(()=>{say(`A ${NM[r.promotion]}? The rules allow it! But here another piece is stronger. Which one?`);back(3000)},380)}
+ const w=node.w?.[u];
+ if(w){const f=w.slice(0,2),q=w.slice(2,4),lost=at(q),who=NM[at(f)?.type];return wait(()=>{shake(q);draw(arrow(f,q,RED));oops(w.endsWith('#')?`${t} ${CN[opp()]} can play this and checkmate you. Watch your king!`:lost?`${t} Their ${who} can take your ${NM[lost.type]}. Can you find a safer way?`:`${t} After that, ${CN[opp()]} gets away. Look at the red arrow.`)},420)}
+ if(z.n&&z.k!=='promo'){if(!ch.isCheck())return wait(()=>oops(z.n>1?`${t} That is a bit slow. Try a move that keeps the king busy.`:`${t} The king is not attacked. Checkmate starts with check!`),380);
+  const R=ch.moves({verbose:true}),e=R.find(x=>x.captured&&x.to===b)||R.find(x=>x.piece==='k')||R[0];return wait(()=>{draw(arrow(e.from,e.to,RED));shake(e.from);oops(e.to===b?`${t} It is check, but your ${n} can be taken!`:e.piece==='k'?`${t} It is check, but the king runs away here. Can you close this door?`:`${t} It is check, but the ${NM[e.piece]} can block.`)},420)}
+ wait(()=>oops(`${t} ${rnd(land().no)}`),380)}
+function promo(a,b){busy=true;pop({t:'Your pawn made it!',p:'Choose any of these pieces. You may take a queen even if you still have one!',x:'<div id="pro">'+['q','r','b','n'].map(t=>`<button data-t="${t}" aria-label="${NM[t]}"><svg viewBox="0 0 45 45">${art(t,me)}</svg></button>`).join('')+'</div>',b:[['Wait, go back']]});let ch1='';$('pro').onclick=e=>{const q=e.target.closest('button');if(q){ch1=q.dataset.t;const f=dOpen;dOpen=null;$('dlg').close();f&&f()}};dOpen=()=>{busy=false;if(ch1)isB()?playBoss(a,b,ch1):play(a,b,ch1)}}
+function tapSave(s){const p=at(s);if(!p)return;if(p.color!==me)return say(`That one belongs to ${CN[opp()]}. Tap one of your own pieces.`,'bad');
+ if(s===z.x){step={att:ch.attackers(s,opp())};left--;hearts();S.step();shake(s);draw(ring(s,RED)+step.att.map(a=>arrow(a,s,RED)).join(''));$('goal').textContent='Now save it!';clue=clue?1:0;return say(`Yes, the ${NM[p.type]}! Run, guard, block, or take the attacker.`,'ok')}
+ miss();S.bad();draw(ring(s,BLU));say(p.type==='k'?'The king is fine. Look at his helpers.':ch.attackers(s,opp()).length?`This ${NM[p.type]} is attacked, but a good friend guards it. Look again.`:`Nobody attacks this ${NM[p.type]}. It is happy. Look again.`,'bad')}
+
+// ---- Clues: an idea, then a helper piece, then three squares. Never the answer itself
+const opts=()=>Object.keys(node.a)[0];
+function giveClue(){if(over||busy)return;clue++;pick(null);S.clue();$('hint').classList.remove('nudge');const L=land(),c=Math.min(clue,3);
+ if(z.q){const k=kingOf(me),A=ch.attackers(k,opp());if(c===1){draw(ring(k,BLU,'pulse'));return say('First question: is any piece attacking this king?')}
+  draw(A.map(a=>arrow(a,k,RED)).join('')+ring(k,A.length?RED:BLU));fire(around(k).map(s=>flame(s)).join(''));return say(A.length?'Yes, he is in check. Fire squares burn him. Can he step, block, or capture?':'Nobody attacks him. Fire squares burn him. Is there any move left for him or his helpers?')}
+ if(z.k==='save'&&z.x&&!step){const A=ch.attackers(z.x,opp());if(c===1){draw(A.map(a=>ring(a,RED,'pulse')).join(''));return say('This enemy piece is attacking somebody. Follow its path with your finger.')}
+  const o=all(me).filter(p=>p.square!==z.x&&p.type!=='k').slice(0,2).map(p=>p.square);draw([z.x,...o].sort().map(s=>ring(s,ORG,'pulse')).join(''));return say('It is one of these. Who has an enemy looking at it, and no good guard?')}
+ const u=opts(),a=u.slice(0,2),b=u.slice(2,4);
+ if(c===1){if(z.thr){draw(arrow(z.thr.slice(0,2),z.thr.slice(2,4),RED));return say(z.tm?'This is their plan. It would be checkmate! How can you stop it?':'This is their plan. How can you stop it?')}
+  if(z.clue&&node===z.t){const q=z.clue.match(/on ([a-h][1-8])/),s=q?q[1]:/king|back rank/.test(z.clue)?kingOf(opp()):null;if(s)draw(ring(s,ORG,'pulse'));return say(`Look here: ${z.clue.replace('undefended','not guarded')}.`)}
+  if(z.n&&z.k!=='promo'){fire(net().map(s=>flame(s)).join(''));draw(ring(kingOf(opp()),RED,'pulse'));return say('The king cannot step on fire. Which doors are still open for him?')}
+  if(z.k==='skewer'||z.k==='pin'){const s=z.x&&at(z.x)?.color===opp()?z.x:b;draw(ring(s,ORG,'pulse')+(z.y&&at(z.y)?ring(z.y,ORG,'pulse'):''));return say(node!==z.t?'Which piece cannot get away now?':L.idea)}
+  if(z.k==='ep'&&last){draw(ring(last[1],ORG,'pulse'));return say(L.idea)}
+  if((z.k==='free'||z.k==='coin')&&at(b)){draw(ring(b,ORG,'pulse'));return say(L.idea)}
+  return say(L.idea)}
+ if(c===2){draw(ring(a,GRN,'pulse'));return say(`This ${NM[at(a).type]} wants to help. Where should it go?`)}
+ const m=[...new Set(ch.moves({square:a,verbose:true}).map(x=>x.to))].filter(t=>![...Object.keys(node.a)].some(k=>k.startsWith(a+t))).sort((p,q)=>(p+z.id).split('').reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)-(q+z.id).split('').reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)).slice(0,2);
+ if(!m.length){draw(ring(a,GRN,'pulse'));return say(u[4]?'Think about your pawn. Which piece should it become?':'Count the places this piece can go. What happens there?')}
+ draw(ring(a,GRN)+[b,...m].sort().map(s=>quest(s)).join(''));say('One of these squares is right. Think what happens after each one!')}
+const around=k=>{const x=F.indexOf(k[0]),y=+k[1],o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const f=F[x+i],s=f+(y+j);if((i||j)&&f&&y+j>0&&y+j<9&&at(s)?.color!==me&&ch.attackers(s,opp()).length)o.push(s)}return o};
+function coach(){pop({pic:pip(''),t:"Let's think together",p:land().think||'What does the other side want? Which pieces have no guard? Can you give check?',b:[['Give me a clue',giveClue],['I will try again']]})}
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b||over||busy)return;const k=kingOf(me),A=ch.attackers(k,opp());
+ if(b.dataset.q===z.q){draw(A.map(a=>arrow(a,k,RED)).join('')+(z.q==='stale'?zzz(k):ring(k,z.q==='go'?GRN:RED)));if(z.q==='go'){const m=ch.moves({verbose:true})[0];draw(arrow(m.from,m.to,GRN))}else fire(around(k).map(s=>flame(s)).join(''));return win(z.q==='mate'?'Checkmate! The king is attacked and has no way out.':z.q==='stale'?'Stalemate! Nobody attacks the king, but he has no move. It is a draw.':'Yes, there is still one move! The game goes on.',k)}
+ miss();S.bad();say(b.dataset.q==='mate'&&!A.length?'Good try! But is anybody attacking the king? Look at the lines.':b.dataset.q==='stale'&&A.length?'Good try! But the king is in check. In stalemate nobody attacks him.':b.dataset.q==='go'?'Good try! Check every square around the king. Are they all on fire?':'Good try! Look very carefully. There is one tiny escape.','bad');if(mist>1)$('hint').classList.add('nudge')};
+
+// ---- Dragon battle: a full game against Grumble, who drops pieces on purpose
+const mat=c=>all(c).reduce((a,p)=>a+(p.type==='k'?0:V[p.type]),0),lead=()=>mat('w')-mat('b'),newB=v=>({v,m:[],u:3,won:0});
+function loadBoss(){if(!st.b)st.b=newB(0);ch=new Chess();for(const m of st.b.m)mv(m);const h=st.b.m.at(-1);last=h?[h.slice(0,2),h.slice(2,4)]:null;place();pick(null);$('quiz').hidden=true;$('from').textContent='You are White. International chess rules: only checkmate wins. Undo cards are just for practice.';
+ $('goal').textContent=['Beat sleepy Grumble!','Beat awake Grumble!','Beat fierce Grumble!'][st.b.v];say(st.b.m.length?'Your move, little hero!':'Hello! I am Grumble. Take my coins and checkmate my king, if you can!');if(ch.turn()==='b'&&!fin())botSoon();else status(1);hud()}
+function hud(){const d=lead();$('bar').firstChild.style.width=Math.max(0,Math.min(100,50+d*5))+'%';$('bar').lastChild.textContent=d>0?`You are ${d} coin${d>1?'s':''} ahead`:d<0?`Grumble is ${-d} coin${d<-1?'s':''} ahead`:'Even';
+ $('undo').textContent=`Undo card (${st.b.u})`;$('undo').disabled=!st.b.u||st.b.m.length<2||busy;$('claim').hidden=busy||ch.turn()!=='w'||!canClaim();document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.b.v));save()}
+// FIDE Laws of Chess: checkmate wins (5.1); stalemate and dead position draw (5.2); a player may claim a draw at 3 repeats or 50 moves (9.2, 9.3); 5 repeats or 75 moves end the game (9.6)
+const reps=()=>{const k=g=>g.fen().split(' ').slice(0,4).join(' '),c=k(ch),g=new Chess();let n=k(g)===c?1:0;for(const m of st.b.m){mv(m,g);if(k(g)===c)n++}return n},clock=()=>+ch.fen().split(' ')[4];
+const fin=()=>ch.isCheckmate()?'mate':st.b.dr?'claim':ch.isStalemate()?'stale':ch.isInsufficientMaterial()?'dead':clock()>=150?'75':reps()>=5?'5':'',canClaim=()=>!fin()&&(clock()>=100||reps()>=3);
+const DRAW={stale:'Stalemate! No legal move and no check, so it is a draw.',dead:'Nobody has enough pieces left for checkmate, so it is a draw.',75:'75 moves each with no capture and no pawn move. The game is a draw.',5:'The same position came five times. The game is a draw.',claim:'Draw claimed! The rules allow it. Well fought!'};
+function status(quiet){const b=st.b,v=b.v,fresh=!b.rated,again=['New game',()=>{st.b=newB(v);load()}],award=t=>{over=true;if(!fresh)return say(t,'ok',1);const x=rateGame(1);st.d['boss'+v]=3;head();S.win();hitFoe();burst('e5',COIN,14);say(t,'ok',1);wait(()=>pop({pic:grum('sad'),stars:3,t:'You beat Grumble!',p:t,x,b:[again,['Back to the map',map]]}),1500)},e=fin();
+ const lost=()=>{over=true;say('Checkmate! I win this time. You played well, little hero!','bad');if(!fresh)return;const x=rateGame(0);S.bad();wait(()=>pop({pic:pip(''),t:'Good game!',p:'Every champion loses games. Now you know more than before. Shall we try again?',x,b:[again,['Look at the board']]}),2600)};
+ if(ch.isCheckmate())return ch.turn()==='b'?award('Checkmate! You are a real chess hero.'):lost();
+ if(e){over=true;say(DRAW[e]);if(fresh){const x=rateGame(.5);wait(()=>pop({pic:pip('happy'),t:'A draw!',p:'Nobody won and nobody lost. Good fight!',x,b:[again,['Look at the board']]}),3200)}return}
+ if(ch.turn()==='b')return;
+ if(!b.won&&lead()>=10){b.won=1;st.d['boss'+v]=Math.max(st.d['boss'+v]||0,1);head();S.win();burst('e5',COIN,14);hitFoe();return say('Ouch, you are 10 coins ahead! Bonus gem for you. But only checkmate wins. Can you catch my king?','ok')}
+ if(!b.won&&lead()<=-10)return say('I am 10 coins ahead, ha! But the game is not over. You can still fight back!','bad');
+ if(quiet)return;const loose=all('b').some(p=>p.type!=='k'&&danger(p.square,'b')>=1),mine=all('w').some(p=>danger(p.square,'w')>=1);
+ say(ch.isCheck()?'Check! Save your king.':v===2?'Your move.':mine?'I see one of your pieces in danger. Can you see it?':loose?'Hmm, did I leave something without a guard?':'Your move. Are all your pieces safe?')}
+function botMove(){const v=st.b.v,M=ch.moves({verbose:true}).map(m=>{ch.move({from:m.from,to:m.to,promotion:m.promotion||'q'});const mate=ch.isCheckmate(),risk=Math.max(0,...all('b').map(p=>danger(p.square,'b'))),pull=Math.max(0,...all('w').map(p=>danger(p.square,'w'))),dr=ch.isStalemate()||ch.isInsufficientMaterial();ch.undo();
+  const c=m.to;let s=(m.captured?V[m.captured]:0)-risk+pull*.15+(m.promotion?V[m.promotion]-1:0)+(mate?500:0)-(dr?5:0)+Math.random()*.5;
+  if(ch.moveNumber()<10){if('nb'.includes(m.piece)&&m.from[1]==='8')s+=.6;if(m.san[0]==='O')s+=1;if(m.piece==='p'&&'de'.includes(c[0]))s+=.5;if('kq'.includes(m.piece)&&m.san[0]!=='O')s-=.6;if('45'.includes(c[1])&&'cdef'.includes(c[0]))s+=.2}
+  return{m,s,risk,mate}}).sort((a,b)=>b.s-a.s);
+ // Oops moves: legal, ordinary-looking, but they leave a piece to win
+ const slip=Math.random()<[.4,.2,.06][v]&&!ch.isCheck()?M.filter(x=>x.risk>=3&&x.risk<=(v?5:9)&&!x.mate&&!x.m.captured):[];if(slip.length)return rnd(slip).m;
+ if(!v&&Math.random()<.35)return(M.filter(x=>!x.m.captured&&!x.mate&&x.risk<3)[0]||M[0]).m;return M[0].m}
+function botSoon(){busy=true;hud();wait(()=>{if(canClaim()&&lead()>3){st.b.dr=1;busy=false;status();return hud()}const m=botMove(),u=m.from+m.to+(m.promotion||'');slide(m.from,m.to,m.promotion);S.move();mv(u);st.b.m.push(u);last=[m.from,m.to];wait(()=>{busy=false;place();status();hud()},360)},850)}
+function playBoss(a,b,pr){const p=at(a),ok=ch.moves({square:a,verbose:true}).find(m=>m.to===b);pick(null);draw('');if(!ok){place();return say(ch.isCheck()?'You are in check. Save your king first!':`The ${NM[p.type]} cannot go there.`,'bad')}
+ if(ok.promotion&&!pr){place();return promo(a,b)}const u=a+b+(pr||''),took=mv(u).captured;slide(a,b,pr);S.move();st.b.m.push(u);last=[a,b];if(took){burst(b,COIN,V[took]);hitFoe()}busy=true;wait(()=>{place();status();hud();if(!fin())botSoon();else busy=false},360)}
+
+// ---- Taps, drags, keys
+const go=(a,b)=>isB()?playBoss(a,b):play(a,b),tapping=()=>!isB()&&z.k==='save'&&z.x&&!step;
+function press(s){if(over||busy||(!isB()&&z.q))return;if(tapping())return tapSave(s);const p=at(s);if(sel===s)return pick(null);if(p?.color===me){draw('');return pick(s)}if(sel)go(sel,s);else if(p)say(`You are ${CN[me]}. Pick one of your own pieces first.`,'bad')}
+const pt=e=>{const r=bd.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*360;let i=Math.floor(x/45),j=Math.floor(y/45);const on=i>=0&&i<8&&j>=0&&j<8;if(me==='b'){i=7-i;j=7-j}return{x,y,s:on?F[i]+(8-j):null}};
+bd.addEventListener('pointerdown',e=>{const p=pt(e);if(!p.s||over||busy)return;const was=sel;if(!tapping()&&!(z?.q&&!isB())&&at(p.s)?.color===me){if(was!==p.s)press(p.s);drag={s:p.s,was,x:p.x,y:p.y,on:false};try{bd.setPointerCapture(e.pointerId)}catch{}}else press(p.s)});
+bd.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(!drag.on&&Math.hypot(p.x-drag.x,p.y-drag.y)<8)return;drag.on=true;const g=$('p'+drag.s);if(!g)return;g.classList.add('drag');g.style.transform=`translate(${p.x-22.5}px,${p.y-22.5}px)`;if(g.nextSibling)g.parentNode.append(g)});
+bd.addEventListener('pointerup',e=>{if(!drag)return;const d=drag,p=pt(e);drag=null;if(!d.on){if(d.was===d.s)pick(null);return}$('p'+d.s)?.classList.remove('drag');if(!p.s||p.s===d.s||at(p.s)?.color===me){place();return}go(d.s,p.s)});
+bd.addEventListener('pointercancel',()=>{if(drag){drag=null;place()}});
+bd.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key],f=me==='b'?-1:1;
+ if(d){e.preventDefault();const x=F.indexOf(cur[0])+d[0]*f,y=+cur[1]+d[1]*f;if(x>=0&&x<8&&y>0&&y<9)cur=F[x]+y;if(!busy)draw(ring(cur,BLU));const p=at(cur);$('msg').textContent=cur+(p?`, ${CN[p.color]} ${NM[p.type]}`:', empty')}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();press(cur)}});
+function next(){let i=lv()+1;if(i>=list().length)return map();st.i[st.l]=i;load()}
+$('hint').onclick=giveClue;$('next').onclick=next;$('lesson').onclick=()=>{if(!busy)showLesson()};
+$('shield').onclick=()=>{if(busy)return;sv=!sv;$('shield').setAttribute('aria-pressed',sv);if(sv&&!isB()&&!over&&z.k==='save')clue=clue||1;shields();if(sv&&!over)say('Blue shield: guarded. Red shield: in danger. No shield: nobody guards it.')};
+$('lands').onclick=e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.l)};$('goB').onclick=()=>enter(+$('goB').dataset.l);$('mapB').onclick=map;$('rate').onclick=()=>{if(!busy)ratingPop()};
+$('path').onclick=e=>{const b=e.target.closest('button');if(b){st.i[st.l]=+b.dataset.i;load()}};
+$('lvl').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.v!==st.b.v){st.b=newB(+b.dataset.v);load()}};
+$('claim').onclick=()=>{if(busy||over||!canClaim())return;st.b.dr=1;status();hud()};
+$('again').onclick=()=>{st.b=newB(st.b.v);load()};
+$('undo').onclick=()=>{const b=st.b;if(busy||!b.u||b.m.length<2)return;b.u--;b.dr=0;b.m.splice(ch.turn()==='w'?-2:-1);load();say('Time goes back! Think again.')};
+$('snd').onclick=()=>{st.m=st.m?0:1;head();save();S.step()};$('voice').onclick=()=>{st.q=st.q?0:1;head();save();if(st.q)hush();else talk('Hello! I will read to you.')};
+let ask=0;$('reset').onclick=()=>{if(!ask){ask=1;$('reset').textContent='Tap again to clear all stars';setTimeout(()=>{ask=0;$('reset').textContent='Start over'},3000);return}st={v:2,d:{},l:-1,i:{},m:st.m,q:st.q,b:null,seen:{},hat:0,r:{},rt:600,rb:600,rh:[600],gr:600,gb:600,gh:[600]};map()};
+const start=d=>{if(d&&d.d)st=fix(d);if(!LAND[st.l]||(!isB()&&!list().length))return map();if(!isB()&&!list()[lv()])st.i[st.l]=0;load()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>

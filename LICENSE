@@ -1,0 +1,69 @@
+DRAGON CHESS QUEST LICENCE
+
+Copyright (c) 2026 the author of Dragon Chess Quest. All rights reserved.
+
+"The Game" means the code, artwork, characters, text, lessons, puzzle
+collection and voice recordings in this repository, except the third-party
+material listed in section 5.
+
+1. YOU MAY
+   - play the Game for free, for personal, family or classroom use;
+   - share a link to the official Game page;
+   - view the source code to learn from it.
+
+2. YOU MAY NOT, without the author's written permission
+   - use the Game, or any part of it, commercially. This includes selling it,
+     charging for access, showing adverts with it, or including it in a paid
+     product, course or service;
+   - copy, re-host, re-upload or redistribute the Game or any part of it;
+   - publish a modified version, or use the Game's code, artwork, characters,
+     text or recordings to make a clone or similar game;
+   - remove this notice or claim the Game as your own work.
+
+3. GITHUB AND LEGAL RIGHTS
+   Nothing here limits the rights GitHub's Terms of Service give GitHub users
+   to view and fork a public repository on GitHub, or any rights you have by
+   law that cannot be excluded. All other rights are reserved.
+
+4. ENDING AND NO WARRANTY
+   Your permission ends if you break these terms. The Game is provided "as is",
+   without warranty of any kind. To the extent the law allows, the author is
+   not liable for any damage arising from its use.
+
+5. THIRD-PARTY MATERIAL
+   These parts belong to their owners. Their own licences apply to them, and
+   the restrictions above do not.
+
+   a) chess.js, in chess-lib.js
+      Copyright (c) 2025, Jeff Hlywa. BSD 2-Clause License.
+      The full licence text is included in chess-lib.js.
+
+   b) Chess piece drawings, in data.js
+      Copyright (c) Colin M.L. Burnett. Used under the BSD 3-Clause License:
+
+      Redistribution and use in source and binary forms, with or without
+      modification, are permitted provided that the following conditions are
+      met:
+
+      1. Redistributions of source code must retain the above copyright
+         notice, this list of conditions and the following disclaimer.
+      2. Redistributions in binary form must reproduce the above copyright
+         notice, this list of conditions and the following disclaimer in the
+         documentation and/or other materials provided with the distribution.
+      3. Neither the name of the copyright holder nor the names of its
+         contributors may be used to endorse or promote products derived from
+         this software without specific prior written permission.
+
+      THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+      IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+      TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+      PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+      HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+      SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+      TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+      PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+      LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+      NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+      SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+   c) Fredoka font, loaded from Google Fonts. SIL Open Font License 1.1.
